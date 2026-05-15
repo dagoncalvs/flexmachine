@@ -1,0 +1,324 @@
+/* ─────────────────────────────────────────────
+   FlexMachine — Tech/Gamer iOS app design tokens
+   ───────────────────────────────────────────── */
+
+:root {
+  /* Surfaces */
+  --bg: #08080C;
+  --bg-1: #0E0E15;
+  --surface: #14141C;
+  --surface-2: #1B1B26;
+  --surface-3: #232330;
+  --border: #2A2A38;
+  --border-strong: #3A3A4A;
+
+  /* Text */
+  --fg: #F4F4F8;
+  --fg-2: #B6B6C8;
+  --fg-3: #7B7B92;
+  --fg-4: #4F4F66;
+
+  /* Brand */
+  --violet: #7C5CFF;
+  --violet-2: #9D85FF;
+  --violet-glow: rgba(124, 92, 255, 0.45);
+  --violet-soft: rgba(124, 92, 255, 0.12);
+
+  /* RGB hints */
+  --cyan: #2BE0F5;
+  --magenta: #FF45B5;
+  --lime: #B7FF3D;
+
+  /* Status */
+  --success: #2BE090;
+  --warn: #FFB547;
+  --danger: #FF5C6B;
+
+  /* Type */
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-ui);
+  background: #0A0A12;
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button { font-family: inherit; }
+
+/* ───── Phone canvas ───── */
+.fm-screen {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.fm-screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.fm-screen-scroll::-webkit-scrollbar { width: 0; display: none; }
+
+/* ───── Type ───── */
+.mono { font-family: var(--font-mono); letter-spacing: -0.01em; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  font-weight: 500;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ───── Hero patterns ───── */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(124,92,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,92,255,0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.hex-bg {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(124,92,255,0.18), transparent 65%),
+    radial-gradient(circle at 20% 90%, rgba(43,224,245,0.10), transparent 55%);
+}
+.scanlines::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px
+  );
+  pointer-events: none;
+}
+
+/* ───── Glow utility ───── */
+.glow-violet { box-shadow: 0 0 0 1px var(--violet), 0 0 30px var(--violet-glow); }
+.glow-soft { box-shadow: 0 8px 36px -8px rgba(124,92,255,0.35); }
+
+/* ───── Buttons ───── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  border: none;
+  cursor: pointer;
+  border-radius: 14px;
+  padding: 14px 18px;
+  transition: transform .08s ease, background .15s ease, box-shadow .15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: linear-gradient(180deg, #8E70FF 0%, #6D4DFF 100%);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset, 0 6px 24px -6px var(--violet-glow);
+}
+.btn-primary:hover { box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset, 0 8px 32px -4px var(--violet-glow); }
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+.btn-ghost { background: transparent; color: var(--fg-2); }
+.btn-block { width: 100%; }
+
+/* ───── Cards ───── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  position: relative;
+}
+.card-elevated {
+  background: linear-gradient(180deg, #1A1A26 0%, #14141C 100%);
+  border: 1px solid var(--border);
+}
+
+/* ───── Chip ───── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip-on {
+  background: var(--violet-soft);
+  border-color: var(--violet);
+  color: var(--violet-2);
+}
+
+/* ───── Inputs ───── */
+.input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--fg);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.input:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--violet-soft); }
+.input::placeholder { color: var(--fg-4); }
+
+.input-wrap { position: relative; }
+.input-wrap > .input { padding-left: 44px; }
+.input-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--fg-3); pointer-events: none;
+}
+
+/* ───── Spec pill ───── */
+.spec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fg-2);
+  background: rgba(124,92,255,0.06);
+  border: 1px solid rgba(124,92,255,0.2);
+  border-radius: 6px;
+  padding: 3px 8px;
+  letter-spacing: 0.02em;
+}
+
+/* ───── Hardware hero (placeholder visual) ───── */
+.rig-hero {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(124,92,255,0.35), transparent 65%),
+    linear-gradient(180deg, #1F1F2E 0%, #0F0F18 100%);
+  border: 1px solid var(--border);
+}
+.rig-hero .glow {
+  position: absolute; inset: 30% 30% auto auto;
+  width: 60%; height: 60%;
+  background: radial-gradient(closest-side, var(--violet-glow), transparent 70%);
+  filter: blur(10px);
+}
+
+/* ───── Status dot ───── */
+.dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+.dot-success { background: var(--success); box-shadow: 0 0 8px var(--success); }
+.dot-warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.dot-violet { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+
+/* ───── Divider ───── */
+.hr { height: 1px; background: var(--border); border: none; margin: 0; }
+
+/* ───── Tab bar ───── */
+.tabbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  background: rgba(14,14,21,0.92);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-top: 1px solid var(--border);
+  padding: 8px 8px 24px;
+}
+.tabbar button {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  padding: 8px 4px;
+  background: none; border: none;
+  color: var(--fg-3); cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tabbar button.on { color: var(--violet-2); }
+.tabbar button.on .tab-pip {
+  background: var(--violet);
+  box-shadow: 0 0 10px var(--violet-glow);
+}
+.tab-pip {
+  width: 4px; height: 4px; border-radius: 999px;
+  background: transparent;
+}
+
+/* ───── Animations ───── */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 var(--violet-glow); }
+  70% { box-shadow: 0 0 0 12px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.pulse { animation: pulse-ring 1.6s infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(124,92,255,0.18) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2.4s linear infinite;
+}
+
+/* ───── Canvas page bg ───── */
+.canvas-host {
+  min-height: 100vh;
+  background:
+    radial-gradient(60% 40% at 20% 0%, rgba(124,92,255,0.10), transparent 60%),
+    radial-gradient(50% 40% at 90% 30%, rgba(43,224,245,0.06), transparent 60%),
+    #07070C;
+}
+
+/* ───── Misc ───── */
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.gap-4 { gap: 4px; } .gap-6 { gap: 6px; } .gap-8 { gap: 8px; }
+.gap-10 { gap: 10px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; }
+.gap-20 { gap: 20px; } .gap-24 { gap: 24px; }
+.between { justify-content: space-between; }
+.center { justify-content: center; align-items: center; }
+.grow { flex: 1; }
+.full { width: 100%; }
+.text-fg2 { color: var(--fg-2); }
+.text-fg3 { color: var(--fg-3); }
+.text-violet { color: var(--violet-2); }
+.tight { letter-spacing: -0.02em; }
+
+/* Press effect on cards */
+.press { transition: transform .08s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.press:active { transform: scale(0.985); }

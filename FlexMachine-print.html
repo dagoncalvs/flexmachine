@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlexMachine — iOS prototype (print)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  html, body { background: #07070C; margin: 0; padding: 0; }
+  body { font-family: 'Space Grotesk', system-ui, sans-serif; color: #F4F4F8; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  @page { size: A4 portrait; margin: 0; }
+
+  .print-page {
+    width: 210mm;
+    height: 297mm;
+    page-break-after: always;
+    break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 40% at 20% 0%, rgba(124,92,255,0.12), transparent 60%),
+      radial-gradient(50% 40% at 90% 30%, rgba(43,224,245,0.06), transparent 60%),
+      #07070C;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28mm 12mm 16mm;
+    box-sizing: border-box;
+  }
+  .print-page:last-child { page-break-after: auto; break-after: auto; }
+
+  .print-header {
+    position: absolute;
+    top: 12mm;
+    left: 16mm;
+    right: 16mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .print-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9pt;
+    color: #7B7B92;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .print-title {
+    font-size: 13pt;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #F4F4F8;
+  }
+  .print-footer {
+    position: absolute;
+    bottom: 10mm;
+    left: 16mm;
+    right: 16mm;
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    color: #4F4F66;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .phone-wrap {
+    position: relative;
+    transform-origin: center center;
+  }
+
+  /* Cover page */
+  .cover {
+    background:
+      radial-gradient(60% 40% at 50% 0%, rgba(124,92,255,0.30), transparent 65%),
+      radial-gradient(50% 40% at 90% 80%, rgba(255,69,181,0.18), transparent 60%),
+      #07070C;
+    padding: 0;
+    justify-content: space-between;
+    align-items: stretch;
+  }
+  .cover-inner {
+    width: 100%; height: 100%;
+    padding: 20mm 18mm;
+    display: flex; flex-direction: column;
+    box-sizing: border-box;
+    position: relative;
+  }
+  .cover-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10pt;
+    color: #9D85FF;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .cover-title {
+    font-size: 56pt;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #F4F4F8;
+    margin: 14mm 0 6mm;
+  }
+  .cover-sub {
+    font-size: 15pt;
+    color: #B6B6C8;
+    max-width: 130mm;
+    line-height: 1.4;
+  }
+  .cover-meta {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6mm;
+    padding-top: 16mm;
+    border-top: 1px solid #2A2A38;
+  }
+  .meta-item .meta-l {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    color: #7B7B92;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4mm;
+  }
+  .meta-item .meta-v {
+    font-size: 14pt;
+    font-weight: 600;
+    color: #F4F4F8;
+  }
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,92,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,92,255,0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(70% 60% at 50% 50%, #000 30%, transparent 80%);
+    pointer-events: none;
+  }
+
+  /* Hide stuff that doesn't make sense in print */
+  .proto-reset { display: none !important; }
+
+  /* Disable smooth scroll inside fixed-size phone */
+  .fm-screen-scroll { overflow: hidden !important; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="screens-auth.jsx"></script>
+<script type="text/babel" src="screens-browse.jsx"></script>
+<script type="text/babel" src="screens-checkout.jsx"></script>
+<script type="text/babel" src="screens-account.jsx"></script>
+
+<script type="text/babel">
+  const noop = () => {};
+
+  const PRINT_SCREENS = [
+    { num: '01', label: 'Onboarding', sub: 'Welcome + value-prop carousel',
+      render: () => <ScreenOnboarding nav={noop}/> },
+    { num: '02', label: 'Login', sub: 'Email / Apple / Google sign-in',
+      render: () => <ScreenLogin nav={noop}/> },
+    { num: '03', label: 'Sign up', sub: 'Account creation + intent (renter / host / both)',
+      render: () => <ScreenSignup nav={noop}/> },
+    { num: '04', label: 'Browse', sub: 'Search, categories & featured drop',
+      render: () => (
+        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+            <ScreenHome nav={noop} openFilters={noop} setTab={noop}/>
+          </div>
+          <TabBar active="home" onChange={noop}/>
+          <HomeIndicator/>
+        </div>
+      )
+    },
+    { num: '05', label: 'Filters', sub: 'GPU, CPU, RAM, price & delivery filters',
+      render: () => <ScreenFilters close={noop}/> },
+    { num: '06', label: 'Rig detail', sub: 'Specs, benchmarks, host info, reviews',
+      render: () => <ScreenDetail nav={noop} back={noop} hwId="phantom-x"/> },
+    { num: '07', label: 'Choose plan', sub: 'Daily / Weekly / Monthly + add-ons',
+      render: () => <ScreenPlan nav={noop} back={noop} hwId="phantom-x"/> },
+    { num: '08', label: 'Checkout', sub: 'Delivery window, payment & price breakdown',
+      render: () => <ScreenCheckout nav={noop} back={noop} hwId="phantom-x" plan="weekly" total={890}/> },
+    { num: '09', label: 'Live tracking', sub: 'Real-time delivery map + courier info',
+      render: () => <ScreenTracking nav={noop} back={noop} hwId="phantom-x" setTab={noop}/> },
+    { num: '10', label: 'My rentals', sub: 'Active rentals + history with stats',
+      render: () => <ScreenRentals nav={noop} setTab={noop}/> },
+    { num: '11', label: 'Become a host', sub: 'List your hardware in 3 steps',
+      render: () => <ScreenHost nav={noop} setTab={noop}/> },
+    { num: '12', label: 'Profile', sub: 'Account, marketplace & support',
+      render: () => <ScreenProfile nav={noop} setTab={noop}/> },
+  ];
+
+  function PhoneShot({ children }) {
+    // iPhone 402x874 — scale to fit A4 portrait with margins
+    // Page is 210x297mm. Available ~ 170mm wide × 230mm tall.
+    // Use scale to fit nicely: 0.62 → 249×542 (CSS px) ≈ 66×144mm
+    const scale = 0.66;
+    return (
+      <div style={{
+        width: 402 * scale, height: 874 * scale,
+        position: 'relative', overflow: 'hidden',
+      }}>
+        <div style={{
+          position: 'absolute', top: 0, left: 0,
+          width: 402, height: 874,
+          transform: `scale(${scale})`, transformOrigin: 'top left',
+        }}>
+          <IOSDevice width={402} height={874} dark={true}>
+            {children}
+          </IOSDevice>
+        </div>
+      </div>
+    );
+  }
+
+  function CoverPage() {
+    return (
+      <section className="print-page cover">
+        <div className="cover-grid"/>
+        <div className="cover-inner">
+          <FlexLogo size={28}/>
+          <div style={{ marginTop: '14mm' }} className="cover-eyebrow">// CASE STUDY · 2026</div>
+          <h1 className="cover-title">flex<span style={{ color: '#9D85FF' }}>machine</span></h1>
+          <p className="cover-sub">
+            Hardware rental marketplace for gamers, creators &amp; ML engineers. iOS app prototype — 12 screens covering the full rental and host experience.
+          </p>
+
+          {/* mini visual */}
+          <div style={{ marginTop: '16mm', display: 'flex', gap: '8mm', alignItems: 'center' }}>
+            <div style={{ width: '70mm', height: '50mm', position: 'relative' }}>
+              <RigVisual hw={HARDWARE[0]} height={189}/>
+            </div>
+            <div>
+              <div className="cover-eyebrow">// FEATURED RIG</div>
+              <div style={{ fontSize: '20pt', fontWeight: 700, letterSpacing: '-0.02em', marginTop: '3mm' }}>Phantom X</div>
+              <div style={{ fontSize: '11pt', color: '#B6B6C8', marginTop: '1mm' }}>RTX 4090 · Ryzen 9 7950X3D · 64GB DDR5</div>
+              <div style={{ fontFamily: 'JetBrains Mono', fontSize: '18pt', fontWeight: 700, color: '#9D85FF', marginTop: '4mm' }}>R$ 150<span style={{ fontSize: '10pt', color: '#7B7B92', fontWeight: 400 }}> / day</span></div>
+            </div>
+          </div>
+
+          <div className="cover-meta">
+            <div className="meta-item">
+              <div className="meta-l">Platform</div>
+              <div className="meta-v">iOS · iPhone 15</div>
+            </div>
+            <div className="meta-item">
+              <div className="meta-l">Screens</div>
+              <div className="meta-v">12 hi-fi</div>
+            </div>
+            <div className="meta-item">
+              <div className="meta-l">Authors</div>
+              <div className="meta-v">Camila &amp; Dã</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  function ScreenPage({ num, label, sub, children }) {
+    return (
+      <section className="print-page">
+        <div className="print-header">
+          <FlexLogo size={18}/>
+          <div style={{ textAlign: 'right' }}>
+            <div className="print-label">// SCREEN {num} / 12</div>
+            <div className="print-title" style={{ marginTop: '1mm' }}>{label}</div>
+          </div>
+        </div>
+
+        <PhoneShot>{children}</PhoneShot>
+
+        <div style={{ marginTop: '8mm', textAlign: 'center', maxWidth: '140mm' }}>
+          <div className="print-label" style={{ color: '#9D85FF' }}>// {label.toUpperCase()}</div>
+          <div style={{ fontSize: '11pt', color: '#B6B6C8', marginTop: '2mm', lineHeight: 1.5 }}>{sub}</div>
+        </div>
+
+        <div className="print-footer">
+          <span>FLEXMACHINE · iOS PROTOTYPE</span>
+          <span>{num} / 12</span>
+        </div>
+      </section>
+    );
+  }
+
+  function PrintDeck() {
+    return (
+      <div>
+        <CoverPage/>
+        {PRINT_SCREENS.map(s => (
+          <ScreenPage key={s.num} num={s.num} label={s.label} sub={s.sub}>
+            {s.render()}
+          </ScreenPage>
+        ))}
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<PrintDeck/>);
+</script>
+</body>
+</html>
